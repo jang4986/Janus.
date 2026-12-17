@@ -241,7 +241,9 @@ export default function AiResultPanel({ videoId, result: propResult, loading: pr
                 <div className="ai-bar">
                   <i style={{ width: `${Math.round(label.confidence * 100)}%` }} />
                 </div>
-                <span className="ai-score">{Math.round(label.confidence * 100)}% độ tin cậy</span>
+                <span className="ai-score">
+                  {label.name.trim().toLowerCase() === 'safe' ? 'Độ an toàn' : 'Độ tin cậy'}: {Math.round(label.confidence * 100)}%
+                </span>
               </div>
             ))}
           </div>

@@ -44,6 +44,24 @@ def test_confidence_is_derived_from_anchor_scores():
     assert nsfw._confidence_from_summary(adult) == pytest.approx(0.8)
     assert nsfw._confidence_from_summary(normal) == pytest.approx(0.7)
     assert nsfw._confidence_from_summary({"final_decision": "NORMAL"}) == pytest.approx(0.5)
+    assert nsfw._confidence_from_summary(
+        {"final_decision": "NORMAL", "anchor_details": []}
+    ) == pytest.approx(0.5)
+
+
+def test_normal_confidence_averages_anchor_risk_with_single_outlier():
+    summary = {
+        "final_decision": "NORMAL",
+        "anchor_details": [
+            {"decision": "NORMAL", "p_mobile": 0.9986, "p_resnet_anchor": 0.9},
+            {"decision": "NORMAL", "p_mobile": 0.1, "p_resnet_anchor": 0.2},
+            {"decision": "NORMAL", "p_mobile": 0.05, "p_resnet_anchor": 0.1},
+        ],
+    }
+
+    confidence = nsfw._confidence_from_summary(summary)
+
+    assert confidence == pytest.approx(round(1.0 - (0.9986 + 0.2 + 0.1) / 3, 4))
 
 
 def test_pipeline_records_unimplemented_detectors(monkeypatch, tmp_path):

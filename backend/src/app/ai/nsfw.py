@@ -115,7 +115,8 @@ def _confidence_from_summary(summary: dict) -> float:
 
     - ADULT: lấy anchor có độ tin cậy cao nhất theo nhánh yếu hơn (min của
       p_mobile và p_resnet) — hai nhánh phải cùng đồng tình thì mới tin.
-    - NORMAL: độ tin cậy = 1 - xác suất vi phạm cao nhất quan sát được.
+    - NORMAL: độ an toàn = 1 - trung bình rủi ro cao nhất giữa hai model
+      trên mỗi anchor.
     """
     anchors = summary.get("anchor_details") or []
     if not anchors:
@@ -133,12 +134,14 @@ def _confidence_from_summary(summary: dict) -> float:
     if summary.get("final_decision") == "ADULT":
         confidence = max(scores, default=0.0)
     else:
-        worst = 0.0
-        for anchor in anchors:
-            p_mobile = float(anchor.get("p_mobile") or 0.0)
-            p_resnet = float(anchor.get("p_resnet_anchor") or 0.0)
-            worst = max(worst, p_mobile, p_resnet)
-        confidence = 1.0 - worst
+        mean_risk = sum(
+            max(
+                float(anchor.get("p_mobile") or 0.0),
+                float(anchor.get("p_resnet_anchor") or 0.0),
+            )
+            for anchor in anchors
+        ) / len(anchors)
+        confidence = 1.0 - mean_risk
 
     return round(min(max(confidence, 0.0), 1.0), 4)
 

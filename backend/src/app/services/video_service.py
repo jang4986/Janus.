@@ -112,6 +112,9 @@ def upload_video(
     content_type: str | None,
     content: bytes,
     caption: str | None,
+    title: str | None = None,
+    description: str | None = None,
+    visibility: VideoVisibility | None = None,
 ) -> Video:
     """Kiểm tra tệp MP4, lưu vào thư mục upload và tạo job AI chờ xử lý."""
     settings = get_settings()
@@ -130,10 +133,13 @@ def upload_video(
     video = Video(
         owner_id=owner.id,
         original_filename=Path(filename).name,
+        title=title,
+        caption=caption,
+        description=description,
         storage_path="",
         mime_type="video/mp4",
         size_bytes=len(content),
-        caption=caption,
+        visibility=visibility or VideoVisibility.public,
     )
     db.add(video)
     db.flush()

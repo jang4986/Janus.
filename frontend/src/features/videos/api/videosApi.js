@@ -48,11 +48,14 @@ export function reportVideo(videoId, reason) {
   return apiFetch(`/v1/videos/${videoId}/reports`, { method: 'POST', body: { reason } })
 }
 
-export function uploadVideo({ file, caption, onProgress, signal }) {
+export function uploadVideo({ file, caption, title, description, visibility, onProgress, signal }) {
   const form = new FormData()
   form.append('file', file)
   const query = new URLSearchParams()
   if (caption) query.set('caption', caption)
+  if (title) query.set('title', title)
+  if (description) query.set('description', description)
+  if (visibility) query.set('visibility', visibility)
   const path = `/v1/videos${query.size ? `?${query}` : ''}`
 
   // Fetch does not expose upload progress; keep a compatible API for the upload hook.

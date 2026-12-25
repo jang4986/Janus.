@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 
 from app.core.config import get_settings
 from app.dependencies import CurrentUser, DbSession, OptionalUser
-from app.models import Video
+from app.models import Video, VideoVisibility
 from app.schemas import (
     AIResultResponse,
     AppealCreate,
@@ -51,6 +51,9 @@ def upload_video(
     user: CurrentUser,
     db: DbSession,
     caption: str | None = None,
+    title: str | None = None,
+    description: str | None = None,
+    visibility: VideoVisibility | None = None,
 ) -> Video:
     # Đọc tối đa đúng ngưỡng cho phép để phát hiện file quá lớn mà không nạp cả file vào bộ nhớ.
     settings = get_settings()
@@ -61,6 +64,9 @@ def upload_video(
         content_type=file.content_type,
         content=file.file.read(settings.max_upload_size_bytes + 1),
         caption=caption,
+        title=title,
+        description=description,
+        visibility=visibility,
     )
     background_tasks.add_task(ai_service.run_video_analysis, video.id)
     return video

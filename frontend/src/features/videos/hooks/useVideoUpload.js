@@ -13,14 +13,14 @@ export function useVideoUpload() {
   const [uploadedVideo, setUploadedVideo] = useState(null)
   const abortRef = useRef(null)
 
-  const upload = useCallback(async (file, caption) => {
+  const upload = useCallback(async (file, caption, title, description, visibility) => {
     setStatus('uploading')
     setProgress(0)
     setError('')
     const controller = new AbortController()
     abortRef.current = controller
     try {
-      const video = await uploadVideo({ file, caption, onProgress: setProgress, signal: controller.signal })
+      const video = await uploadVideo({ file, caption, title, description, visibility, onProgress: setProgress, signal: controller.signal })
       setUploadedVideo(video)
       setStatus('done')
       return video

@@ -70,6 +70,45 @@
   letter-spacing: 0.04em;
 }
 
+/* Title / description / visibility fields */
+.field > span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.field > span em {
+  font-weight: 500;
+  color: var(--text-dim);
+  font-style: normal;
+}
+
+.text-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.text-input::placeholder {
+  color: var(--text-faint);
+}
+
+.text-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.field + .field {
+  margin-top: 14px;
+}
+
 .selected-file {
   overflow: hidden;
   border: 1px solid var(--line);

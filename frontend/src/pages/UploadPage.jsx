@@ -10,7 +10,10 @@ import { useAiAnalysis } from '@/features/videos/hooks/useAiAnalysis'
 
 export default function UploadPage() {
   const [file, setFile] = useState(null)
+  const [title, setTitle] = useState('')
   const [caption, setCaption] = useState('')
+  const [description, setDescription] = useState('')
+  const [visibility, setVisibility] = useState('public')
   const { status, progress, error, uploadedVideo, upload, reset: resetUpload } = useVideoUpload()
   const { result: aiResult, loading: aiLoading } = useAiAnalysis(uploadedVideo?.id)
 
@@ -29,14 +32,19 @@ export default function UploadPage() {
   function reset() {
     resetUpload()
     setFile(null)
+    setTitle('')
     setCaption('')
+    setDescription('')
+    setVisibility('public')
   }
 
   async function submit(event) {
     event.preventDefault()
     if (!file) return
     const captionValue = caption.trim()
-    await upload(file, captionValue || null)
+    const titleValue = title.trim()
+    const descriptionValue = description.trim()
+    await upload(file, captionValue || null, titleValue || null, descriptionValue || null, visibility)
   }
 
   return (
@@ -50,20 +58,66 @@ export default function UploadPage() {
         <form className="panel upload-panel" onSubmit={submit}>
           <UploadDropzone file={file} onSelect={selectFile} disabled={uploading} />
 
+          <label className="field" htmlFor="title">
+            <span>
+              Tiêu đề video <em>(bắt buộc)</em>
+            </span>
+            <input
+              id="title"
+              className="text-input"
+              value={title}
+              maxLength={100}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Đặt tiêu đề cho video…"
+              disabled={uploading}
+              required
+            />
+          </label>
+
           <label className="field" htmlFor="caption">
             <span>
-              Mô tả video <em>không bắt buộc</em>
+              Mô tả ngắn <em>không bắt buộc</em>
             </span>
             <textarea
               id="caption"
               className="text-input"
               value={caption}
-              maxLength={500}
+              maxLength={200}
               onChange={(event) => setCaption(event.target.value)}
-              placeholder="Video này nói về điều gì?"
+              placeholder="Tóm tắt nội dung video trong vài câu…"
               disabled={uploading}
-              style={{ height: '200px', resize: 'none', overflowY: 'auto' }}
+              style={{ height: '100px', resize: 'none', overflowY: 'auto' }}
             />
+          </label>
+
+          <label className="field" htmlFor="description">
+            <span>
+              Mô tả chi tiết <em>không bắt buộc</em>
+            </span>
+            <textarea
+              id="description"
+              className="text-input"
+              value={description}
+              maxLength={1000}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="Thêm thông tin chi tiết hơn về video này…"
+              disabled={uploading}
+              style={{ height: '140px', resize: 'none', overflowY: 'auto' }}
+            />
+          </label>
+
+          <label className="field" htmlFor="visibility">
+            <span>Hiển thị video</span>
+            <select
+              id="visibility"
+              className="text-input"
+              value={visibility}
+              onChange={(event) => setVisibility(event.target.value)}
+              disabled={uploading}
+            >
+              <option value="public">Công khai (mọi người đều xem được)</option>
+              <option value="private">Riêng tư (chỉ bạn xem được)</option>
+            </select>
           </label>
 
           <ErrorNote>{error}</ErrorNote>

@@ -11,7 +11,9 @@ class VideoResponse(BaseModel):
 
     id: UUID
     original_filename: str
+    title: str | None
     caption: str | None
+    description: str | None
     visibility: VideoVisibility
     allow_comments: bool
     size_bytes: int
